@@ -2,21 +2,27 @@ from __future__ import annotations
 
 import requests
 from flask import jsonify, redirect, render_template, request, session, url_for
+import logging
 from firebase_admin import auth
 
 from config import Config
 from firebase import db
 
+
 from . import auth_bp
+
+logger = logging.getLogger(__name__)
 
 
 @auth_bp.route("/signup", methods=["GET", "POST"])
 def signup():
     """Signup page for creating new user accounts."""
     if request.method == "GET":
+        logger.info("Signup page loaded")
         return render_template("signup.html")
 
     if request.content_type and "application/json" in request.content_type:
+        logger.info("API signup requested via JSON")
         return api_signup()
 
     email = request.form.get("email")
@@ -24,17 +30,21 @@ def signup():
     confirm_password = request.form.get("confirm_password")
 
     if password != confirm_password:
+        logger.warning("Signup failed: passwords do not match", extra={"email": email})
         return render_template("signup.html", error="Passwords do not match")
 
     if not email or not password:
+        logger.warning("Signup failed: missing email or password")
         return render_template("signup.html", error="Email and password are required")
 
     try:
         user = auth.create_user(email=email, password=password)
         db.collection("profiles").document(user.uid).set({"email": email, "role": "user"})
+        logger.info("User signed up successfully", extra={"email": email})
         return redirect(url_for("auth.login"))
     except Exception as e:
         error_message = str(e)
+        logger.error("Signup failed", extra={"email": email, "error": error_message})
         if "email-already-exists" in error_message:
             error_message = "An account with this email already exists"
         elif "invalid-email" in error_message:

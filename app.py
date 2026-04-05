@@ -1,11 +1,15 @@
 from flask import Flask
 
+
 from blueprints.api import api_bp
 from blueprints.auth import auth_bp
 from blueprints.dashboard import dashboard_bp
 from blueprints.profile import profile_bp
 from config import Config
 import firebase  # noqa: F401
+
+# Initialize structured logging
+from utils import logging_config  # noqa: F401
 
 app = Flask(__name__)
 app.config.from_object(Config)
