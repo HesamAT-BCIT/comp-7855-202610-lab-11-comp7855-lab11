@@ -4,32 +4,32 @@
 
 ```python
 # 1. Check Docker installation
-!docker --version  # Check Docker is installed and running
+docker --version  # Check Docker is installed and running
 
 # 2. (Optional) Check Python version
-!python --version  # Ensure Python 3.11 is available
+python --version  # Ensure Python 3.11 is available
 
 # 3. Create and activate a virtual environment
-!python -m venv venv  # Create venv
-!./venv/Scripts/Activate.ps1  # Activate venv (PowerShell)
+python -m venv venv  # Create venv
+./venv/Scripts/Activate.ps1  # Activate venv (PowerShell)
 
 # 4. Install dependencies
-!pip install -r requirements.txt  # Install project requirements
+pip install -r requirements.txt  # Install project requirements
 
 # 5. Run the app locally to verify
-!python app.py  # Start Flask app (local, not Docker)
+python app.py  # Start Flask app (local, not Docker)
 
 # 6. Build and run with Docker Compose
-!docker compose up --build  # Build and run the app in Docker
+docker compose up --build  # Build and run the app in Docker
 
 # 7. (If Docker build fails) Prune Docker build cache
-!docker builder prune -a  # Clean up Docker build cache
+docker builder prune -a  # Clean up Docker build cache
 
 # 8. (Re)build and run after pruning
-!docker compose up --build  # Rebuild and run again
+docker compose up --build  # Rebuild and run again
 
 # 9. Stop the running containers
-!docker compose down  # Stop and remove containers
+docker compose down  # Stop and remove containers
 ```
 
 ---
