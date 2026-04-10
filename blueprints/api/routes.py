@@ -6,6 +6,7 @@ import time
 from pathlib import Path
 
 from flask import jsonify, request
+import logging
 from firebase_admin import firestore
 
 from decorators import require_api_key, require_jwt
@@ -13,14 +14,19 @@ from firebase import db
 from utils.profile import get_profile_data, get_profile_doc_ref, set_profile
 from utils.validation import normalize_profile_data, require_json_content_type, validate_profile_data
 
+
 from . import api_bp
+
+logger = logging.getLogger(__name__)
 
 
 @api_bp.get("/profile")
 @require_jwt
 def api_get_profile(uid: str):
     """Return the current user's profile."""
+    logger.info("API GET /profile called", extra={"uid": uid, "endpoint": "/api/profile"})
     profile_data = get_profile_data(uid)
+    logger.info("Profile data fetched", extra={"uid": uid})
     return jsonify({"uid": uid, "profile": profile_data}), 200
 
 
@@ -28,8 +34,10 @@ def api_get_profile(uid: str):
 @require_jwt
 def api_create_profile(uid: str):
     """Create/replace the current user's profile from a JSON body."""
+    logger.info("API POST /profile called", extra={"uid": uid, "endpoint": "/api/profile"})
     content_error = require_json_content_type()
     if content_error:
+        logger.warning("Invalid content type for profile creation", extra={"uid": uid})
         return content_error
 
     data = request.get_json(silent=True) or {}
@@ -38,6 +46,10 @@ def api_create_profile(uid: str):
     student_id = data.get("student_id", "")
 
     error = validate_profile_data(first_name, last_name, student_id)
+    if error:
+        logger.warning("Profile validation failed", extra={"uid": uid, "error": error})
+    else:
+        logger.info("Profile data validated", extra={"uid": uid})
     if error:
         return jsonify({"error": error}), 400
 
